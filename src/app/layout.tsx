@@ -60,11 +60,11 @@ export const metadata: Metadata = {
   authors: [{ name: 'YESCA Team' }],
   openGraph: {
     title: siteTitle, description: siteDescription, url: 'https://www.yescateam.com', siteName: 'YESCA Team',
-    images: [{ url: '/art/og-yc27.jpg', width: 1200, height: 630, alt: `YESCA Youth Camp 2027 – ${YC27_CAMP.theme} Register now.` }],
+    images: [{ url: '/art/og-yc27-v2.jpg', width: 1200, height: 630, alt: `YESCA Youth Camp 2027 – ${YC27_CAMP.theme} Register now.` }],
     locale: 'en_IN', type: 'website',
   },
-  // Share image: public/art/og-yc27.jpg (made with scripts/og-image-source.tsx).
-  twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription, images: ['/art/og-yc27.jpg'] },
+  // Share image: public/art/og-yc27-v2.jpg (made with scripts/og-image-source.tsx).
+  twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription, images: ['/art/og-yc27-v2.jpg'] },
   robots: { index: true, follow: true },
   alternates: { canonical: 'https://www.yescateam.com' },
 };

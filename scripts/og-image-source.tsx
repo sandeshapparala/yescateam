@@ -1,12 +1,13 @@
-// Source used to render public/art/og-yc27.jpg (the link-preview image).
+// Source used to render the link-preview image, public/art/og-yc27-v2.jpg.
 // To regenerate: copy this file to src/app/opengraph-image.tsx, open
-// /opengraph-image in dev, save the PNG as JPEG to public/art/og-yc27.jpg,
-// then remove the copy. Kept out of src/app so it is not served.
+// /opengraph-image in dev, save the PNG as a JPEG in public/art/ with the next
+// version suffix (-v3, -v4…), point layout.tsx metadata at it, then remove the
+// copy. A new file name makes WhatsApp/Facebook fetch the new image.
 
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ImageResponse } from 'next/og';
-import { CURRENT_CAMP } from '@/lib/camps/current';
+import { CURRENT_CAMP, ORGANISATION } from '@/lib/camps/current';
 
 // The link preview shown when the site is shared (WhatsApp, Facebook, X…).
 // Painting + YC27 logo + "Register now", built from the camp settings so the
@@ -69,40 +70,50 @@ export default async function OpenGraphImage() {
             flexDirection: 'column',
             justifyContent: 'center',
             padding: '0 0 0 72px',
-            width: 560,
+            width: 600,
             height: '100%',
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={logo} alt="" width={330} height={203} />
+          <img src={logo} alt="" width={290} height={179} />
+          {/* "30 years of building / Youth in faith and Christianity" */}
+          <div style={{ display: 'flex', flexDirection: 'column', marginTop: 26 }}>
+            <div style={{ fontFamily: 'Averia', fontSize: 31, lineHeight: 1.16, color: '#161311' }}>
+              {ORGANISATION.tagline[0]}
+            </div>
+            <div style={{ fontFamily: 'Averia', fontSize: 31, lineHeight: 1.16, color: '#8b1a1a' }}>
+              {ORGANISATION.tagline[1]}
+            </div>
+          </div>
           <div
             style={{
-              marginTop: 30,
-              fontFamily: 'Averia',
-              fontSize: 44,
-              color: '#161311',
-              lineHeight: 1.1,
+              marginTop: 14,
+              fontSize: 17,
+              fontWeight: 700,
+              letterSpacing: 3,
+              textTransform: 'uppercase',
+              color: '#77706a',
             }}
           >
-            {camp.theme}
+            {`${camp.id} · ${camp.theme.replace(/\.$/, '')}`}
           </div>
-          <div style={{ display: 'flex', marginTop: 28 }}>
+          <div style={{ display: 'flex', marginTop: 26 }}>
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 background: '#161311',
                 color: '#ffffff',
-                fontSize: 30,
+                fontSize: 28,
                 fontWeight: 700,
-                padding: '16px 34px',
+                padding: '15px 32px',
                 borderRadius: 999,
               }}
             >
               Register now →
             </div>
           </div>
-          <div style={{ marginTop: 22, fontSize: 24, fontWeight: 500, color: '#4a4440' }}>
+          <div style={{ marginTop: 20, fontSize: 23, fontWeight: 500, color: '#4a4440' }}>
             {`${camp.shortDateLabel} · ${town}`}
           </div>
           <div style={{ marginTop: 6, fontSize: 20, fontWeight: 500, color: '#8b1a1a' }}>
