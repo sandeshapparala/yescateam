@@ -10,8 +10,10 @@ export async function GET(request: NextRequest) {
   try {
     console.log('📊 Fetching analytics data...');
 
-    // Fetch all registrations from YC26
-    const registrationsRef = adminDb.collection('camps').doc('YC26').collection('registrations');
+    // ?camp=YC26 for last year; defaults to the current camp.
+    const requested = request.nextUrl.searchParams.get('camp');
+    const campId = requested === 'YC26' ? 'YC26' : 'YC27';
+    const registrationsRef = adminDb.collection('camps').doc(campId).collection('registrations');
     const snapshot = await registrationsRef.get();
 
     console.log(`📈 Found ${snapshot.size} registrations`);
@@ -98,8 +100,9 @@ export async function GET(request: NextRequest) {
       const marriageStatus = member.marriage_status || 'unknown';
       analytics.marriage_status[marriageStatus] = (analytics.marriage_status[marriageStatus] || 0) + 1;
 
-      // Believer status
-      const believerStatus = member.believer === true ? 'yes' : member.believer === false ? 'no' : 'unknown';
+      // Believer status (YC27 registrations store 'yes'/'no'; members store a boolean)
+      const believer = reg.believer === 'yes' ? true : reg.believer === 'no' ? false : member.believer;
+      const believerStatus = believer === true ? 'yes' : believer === false ? 'no' : 'unknown';
       analytics.believer_status[believerStatus]++;
 
       // Gender
@@ -176,6 +179,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
+      camp: campId,
       analytics,
       generated_at: new Date().toISOString(),
     });

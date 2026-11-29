@@ -1,41 +1,70 @@
 // Admin Dashboard Page
 'use client';
 
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { collection, getCountFromServer, onSnapshot } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 import { useAuth } from '@/contexts/AuthContext';
-import { Users, ClipboardList, CreditCard, TrendingUp } from 'lucide-react';
+import { Users, ClipboardList, CreditCard, Gift, BarChart3 } from 'lucide-react';
+
+const CAMP = 'YC27';
+
+interface CampTotals {
+  registrations: number;
+  collected: number;
+  faithbox: number;
+  today: number;
+  latest: { name: string; memberId: string; at: string }[];
+}
 
 export default function DashboardPage() {
   const { user, role } = useAuth();
+  const [members, setMembers] = useState<number | null>(null);
+  const [totals, setTotals] = useState<CampTotals | null>(null);
+
+  useEffect(() => {
+    getCountFromServer(collection(db, 'members'))
+      .then((snap) => setMembers(snap.data().count))
+      .catch((error) => console.error('Member count failed:', error));
+  }, []);
+
+  // Live: updates as people finish paying.
+  useEffect(() => {
+    const todayKey = new Date().toDateString();
+    return onSnapshot(
+      collection(db, 'camps', CAMP, 'registrations'),
+      (snapshot) => {
+        const rows = snapshot.docs.map((doc) => doc.data());
+        const sorted = [...rows].sort((a, b) =>
+          String(b.registration_date || '').localeCompare(String(a.registration_date || '')),
+        );
+        setTotals({
+          registrations: rows.length,
+          collected: rows.reduce((sum, r) => sum + (Number(r.payment_amount) || 0), 0),
+          faithbox: rows.filter((r) => r.registration_type === 'faithbox').length,
+          today: rows.filter(
+            (r) => r.registration_date && new Date(r.registration_date).toDateString() === todayKey,
+          ).length,
+          latest: sorted.slice(0, 6).map((r) => ({
+            name: String(r.full_name || '—'),
+            memberId: String(r.member_id || ''),
+            at: String(r.registration_date || ''),
+          })),
+        });
+      },
+      (error) => console.error(`${CAMP} registrations failed:`, error),
+    );
+  }, []);
+
+  const show = (value: number | undefined | null, format = (n: number) => n.toLocaleString('en-IN')) =>
+    value === undefined || value === null ? '…' : format(value);
 
   const stats = [
-    {
-      name: 'Total Members',
-      value: '0',
-      icon: Users,
-      color: 'bg-blue-500',
-      change: '+0%',
-    },
-    {
-      name: 'Registrations',
-      value: '0',
-      icon: ClipboardList,
-      color: 'bg-green-500',
-      change: '+0%',
-    },
-    {
-      name: 'Payments',
-      value: '₹0',
-      icon: CreditCard,
-      color: 'bg-yellow-500',
-      change: '+0%',
-    },
-    {
-      name: 'Attendance',
-      value: '0%',
-      icon: TrendingUp,
-      color: 'bg-purple-500',
-      change: '0%',
-    },
+    { name: `${CAMP} registrations`, value: show(totals?.registrations), icon: ClipboardList, color: 'bg-green-500', note: totals ? `${totals.today} today` : '' },
+    { name: 'Collected', value: show(totals?.collected, (n) => `₹${n.toLocaleString('en-IN')}`), icon: CreditCard, color: 'bg-yellow-500', note: 'Paid online' },
+    { name: 'Faithbox', value: show(totals?.faithbox), icon: Gift, color: 'bg-purple-500', note: `of ${CAMP}` },
+    { name: 'Total members', value: show(members), icon: Users, color: 'bg-blue-500', note: 'All years' },
   ];
 
   return (
@@ -51,7 +80,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
@@ -63,8 +92,8 @@ export default function DashboardPage() {
                 <div className={`${stat.color} p-3 rounded-lg`}>
                   <Icon className="text-white" size={24} />
                 </div>
-                <span className="text-sm font-medium text-green-600">
-                  {stat.change}
+                <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                  {stat.note}
                 </span>
               </div>
               <h3 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -84,36 +113,49 @@ export default function DashboardPage() {
           Quick Actions
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <button className="p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-blue-500 dark:hover:border-blue-400 transition-colors">
-            <Users className="mx-auto mb-2 text-blue-600" size={32} />
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Add Member
-            </p>
-          </button>
-          <button className="p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-green-500 dark:hover:border-green-400 transition-colors">
-            <ClipboardList className="mx-auto mb-2 text-green-600" size={32} />
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              New Registration
-            </p>
-          </button>
-          <button className="p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-yellow-500 dark:hover:border-yellow-400 transition-colors">
-            <CreditCard className="mx-auto mb-2 text-yellow-600" size={32} />
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              Record Payment
-            </p>
-          </button>
+          {[
+            { href: '/admin/registrations', label: `View ${CAMP} registrations`, icon: ClipboardList, tint: 'text-green-600' },
+            { href: '/admin/analytics', label: 'Analytics', icon: BarChart3, tint: 'text-yellow-600' },
+            { href: '/admin/members/new', label: 'Add Member', icon: Users, tint: 'text-blue-600' },
+          ].map(({ href, label, icon: Icon, tint }) => (
+            <Link
+              key={href}
+              href={href}
+              className="p-4 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg hover:border-gray-500 dark:hover:border-gray-400 transition-colors text-center"
+            >
+              <Icon className={`mx-auto mb-2 ${tint}`} size={32} />
+              <p className="text-sm font-medium text-gray-700 dark:text-gray-300">{label}</p>
+            </Link>
+          ))}
         </div>
       </div>
 
-      {/* Recent Activity */}
+      {/* Latest registrations */}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
-          Recent Activity
+          Latest {CAMP} registrations
         </h2>
-        <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-          <p>No recent activity to display</p>
-          <p className="text-sm mt-2">Activity will appear here as you use the system</p>
-        </div>
+        {!totals ? (
+          <p className="py-8 text-center text-gray-500 dark:text-gray-400">Loading…</p>
+        ) : totals.latest.length === 0 ? (
+          <p className="py-8 text-center text-gray-500 dark:text-gray-400">No registrations yet</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 dark:divide-gray-700">
+            {totals.latest.map((row) => (
+              <li key={row.memberId + row.at} className="flex items-center justify-between gap-4 py-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-gray-900 dark:text-white">{row.name}</p>
+                  <p className="font-mono text-xs text-gray-500">{row.memberId}</p>
+                </div>
+                <span className="shrink-0 text-sm text-gray-500 dark:text-gray-400">
+                  {row.at
+                    ? new Date(row.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+                    : ''}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

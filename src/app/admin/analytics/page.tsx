@@ -60,13 +60,14 @@ export default function AnalyticsPage() {
   const [loading, setLoading] = useState(true);
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [camp, setCamp] = useState<'YC27' | 'YC26'>('YC27');
 
   const fetchAnalytics = async () => {
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch('/api/admin/analytics');
+      const response = await fetch(`/api/admin/analytics?camp=${camp}`);
       const data = await response.json();
 
       if (!response.ok) {
@@ -83,7 +84,8 @@ export default function AnalyticsPage() {
 
   useEffect(() => {
     fetchAnalytics();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [camp]);
 
   const getPercentage = (value: number, total: number) => {
     return total > 0 ? ((value / total) * 100).toFixed(1) : '0.0';
@@ -359,10 +361,24 @@ export default function AnalyticsPage() {
                 Analytics Dashboard
               </h1>
               <p className="text-sm text-gray-600 mt-1">
-                YC26 Registration Statistics & Insights
+                {camp} Registration Statistics & Insights
               </p>
             </div>
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
+              <div className="inline-flex rounded-lg border border-gray-200 p-1">
+                {(['YC27', 'YC26'] as const).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setCamp(id)}
+                    className={`px-3 py-1 text-sm font-semibold rounded-md ${
+                      camp === id ? 'bg-gray-900 text-white' : 'text-gray-500 hover:text-gray-900'
+                    }`}
+                  >
+                    {id}
+                  </button>
+                ))}
+              </div>
               <Button
                 onClick={fetchAnalytics}
                 variant="outline"
@@ -377,7 +393,7 @@ export default function AnalyticsPage() {
                   const url = URL.createObjectURL(blob);
                   const a = document.createElement('a');
                   a.href = url;
-                  a.download = `yc26-analytics-${new Date().toISOString().split('T')[0]}.json`;
+                  a.download = `${camp.toLowerCase()}-analytics-${new Date().toISOString().split('T')[0]}.json`;
                   a.click();
                   URL.revokeObjectURL(url);
                 }}
