@@ -43,11 +43,14 @@ export function Homepage({
           padding keeps the text clear of the painted scenery. */}
       <section
         aria-labelledby="hero-title"
-        className="relative -mt-16 flex min-h-svh flex-col overflow-hidden pb-[24svh] pt-16 md:pb-[min(20vw,40svh)]"
+        className="relative -mt-16 flex min-h-svh flex-col overflow-hidden pb-[24svh] pt-16 md:pb-[min(20vw,40svh)] md:portrait:min-h-0 md:portrait:pb-[calc(33.333vw+1.5rem)]"
       >
+        {/* Wide but tall screens (tablets upright, "Desktop site" on a phone):
+            a full-screen hero would leave a huge empty gap, so the hero is
+            only as tall as the words plus the painting. */}
         {/* Phones: one centred column. Desktop: the camp logo on the left,
             the words and buttons on the right, both above the painting. */}
-        <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-5 pt-[clamp(1rem,4svh,3rem)] text-center sm:px-8 md:max-w-6xl md:flex-row md:items-center md:justify-center md:gap-12 md:pt-[clamp(1.5rem,7svh,5rem)] md:text-left lg:gap-16">
+        <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-5 pt-[clamp(1rem,4svh,3rem)] text-center sm:px-8 md:max-w-6xl md:flex-row md:items-center md:justify-center md:gap-12 md:pt-[clamp(1.5rem,7svh,5rem)] md:text-left md:portrait:pt-[9vw] lg:gap-16">
           <h1 id="hero-title" className="rise shrink-0">
             <span className="sr-only">
               YESCA {camp.title} — {ORGANISATION.fullName}
@@ -94,7 +97,7 @@ export function Homepage({
 
         {/* Pinned to the bottom of the screen and always full width; the
             height is capped instead of the width so it never leaves a gap. */}
-        <div className="absolute inset-x-0 bottom-0 h-[40svh] min-h-[240px] md:h-[min(33.333vw,64svh)] md:min-h-0">
+        <div className="absolute inset-x-0 bottom-0 h-[40svh] min-h-[240px] md:h-[min(33.333vw,64svh)] md:min-h-0 md:portrait:h-[33.333vw]">
           <PaintedLandscape
             scene={HERO_LANDSCAPE}
             image={CAMP_LOOK.heroArt}
