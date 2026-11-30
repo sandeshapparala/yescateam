@@ -46,7 +46,8 @@ export function Navbar() {
     };
   }, [open]);
 
-  if (pathname.startsWith("/admin") || pathname.startsWith("/studio"))
+  // /prayer is a single focused screen with its own small header.
+  if (pathname.startsWith("/admin") || pathname.startsWith("/studio") || pathname === "/prayer")
     return null;
 
   return (
