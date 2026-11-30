@@ -542,3 +542,13 @@
   .confetti { display: none; }
   .pass-rise, .pass-stamp, .success-pass { animation: none; }
 }
+
+/* /prayer: a soft pulse around "Join on Google Meet" when prayer is near or live. */
+.prayer-glow { animation: prayer-glow 2.4s ease-in-out infinite; }
+@keyframes prayer-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(139, 26, 26, 0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(139, 26, 26, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prayer-glow { animation: none; }
+}
