@@ -1,4 +1,4 @@
-// Source used to render the link-preview image, public/art/og-yc27-v2.jpg.
+// Source used to render the link-preview image, public/art/og-yc27-v3.jpg.
 // To regenerate: copy this file to src/app/opengraph-image.tsx, open
 // /opengraph-image in dev, save the PNG as a JPEG in public/art/ with the next
 // version suffix (-v3, -v4…), point layout.tsx metadata at it, then remove the
@@ -76,12 +76,12 @@ export default async function OpenGraphImage() {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logo} alt="" width={290} height={179} />
-          {/* "30 years of building / Youth in faith and Christianity" */}
+          {/* "30 years of building / Youth in Christ" */}
           <div style={{ display: 'flex', flexDirection: 'column', marginTop: 26 }}>
-            <div style={{ fontFamily: 'Averia', fontSize: 31, lineHeight: 1.16, color: '#161311' }}>
+            <div style={{ fontFamily: 'Averia', fontSize: 37, lineHeight: 1.14, color: '#161311' }}>
               {ORGANISATION.tagline[0]}
             </div>
-            <div style={{ fontFamily: 'Averia', fontSize: 31, lineHeight: 1.16, color: '#8b1a1a' }}>
+            <div style={{ fontFamily: 'Averia', fontSize: 37, lineHeight: 1.14, color: '#8b1a1a' }}>
               {ORGANISATION.tagline[1]}
             </div>
           </div>
