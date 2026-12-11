@@ -63,7 +63,7 @@ export const ORGANISATION = {
   name: 'YESCA Team',
   fullName: 'Youth Evangelistic Soldiers of Christian Assemblies',
   since: 1994,
-  tagline: ['30 years of building', 'Youth in faith and Christianity'],
+  tagline: ['30 years of building', 'Youth in Christ'],
   region: 'Andhra Pradesh & Telangana',
   social: {
     instagram: 'https://www.instagram.com/yesca_team',
