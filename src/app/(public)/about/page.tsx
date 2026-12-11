@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { AboutContent } from '@/components/site/AboutContent';
+import { getPlacedPhotos } from '@/lib/home/photos';
 
 export const metadata: Metadata = {
   title: 'About Youth Camp 2027 | YESCA Team',
@@ -8,6 +9,10 @@ export const metadata: Metadata = {
   alternates: { canonical: 'https://www.yescateam.com/about' },
 };
 
-export default function AboutPage() {
-  return <AboutContent />;
+export const revalidate = 300;
+
+export default async function AboutPage() {
+  // Gallery photos ticked "Also show on: About page" in Sanity Studio.
+  const photos = await getPlacedPhotos('about');
+  return <AboutContent photos={photos} />;
 }

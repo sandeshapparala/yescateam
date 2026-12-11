@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { CampPhoto } from '@/lib/home/photos';
 
-/** A row of rounded photos you can swipe, with arrow buttons on desktop. */
+/** A row of landscape photos you can swipe, with arrow buttons on desktop. */
 export function PhotoRow({ photos }: { photos: CampPhoto[] }) {
   const row = useRef<HTMLUListElement>(null);
   const move = (direction: 1 | -1) => {
@@ -22,12 +22,12 @@ export function PhotoRow({ photos }: { photos: CampPhoto[] }) {
       <ul
         ref={row}
         aria-label="Photos from past camps"
-        className="photo-row flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-2"
+        className="photo-row flex snap-x snap-mandatory gap-2 overflow-x-auto scroll-smooth pb-2"
       >
         {photos.map((photo) => (
           <li
             key={photo.src}
-            className="w-[70%] shrink-0 snap-start sm:w-[42%] md:w-[30%] lg:w-[23%]"
+            className="w-[82%] shrink-0 snap-start sm:w-[56%] md:w-[42%] lg:w-[32%]"
           >
             {/* Sanity's CDN already serves sized, compressed images. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -35,9 +35,9 @@ export function PhotoRow({ photos }: { photos: CampPhoto[] }) {
               src={photo.src}
               alt={photo.alt}
               loading="lazy"
-              width={640}
-              height={800}
-              className="aspect-[4/5] w-full rounded-2xl object-cover"
+              width={960}
+              height={720}
+              className="aspect-[4/3] w-full rounded-[2px] object-cover"
             />
           </li>
         ))}
