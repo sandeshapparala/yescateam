@@ -10,7 +10,7 @@ import { InkImage } from "@/components/site/InkLogo";
 const NAV_LINKS = [
   { href: "/about", label: "About" },
   { href: "/#registration", label: "Registration" },
-  { href: "/photo", label: "Photos" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/contact", label: "Contact" },
 ];
 

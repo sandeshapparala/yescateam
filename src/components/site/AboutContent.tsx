@@ -1,10 +1,78 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { YC27_CAMP } from '@/lib/camps/yc27';
+import type { PlacedPhoto } from '@/lib/home/photos';
+
+/** A photo that fills its box, with a blurred preview while it loads. */
+function Shot({ photo, className = '' }: { photo: PlacedPhoto; className?: string }) {
+  return (
+    <figure
+      className={`relative overflow-hidden rounded-[2px] bg-[var(--paper-deep)] ${className}`}
+      style={{
+        backgroundImage: photo.lqip ? `url(${photo.lqip})` : undefined,
+        backgroundSize: 'cover',
+      }}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className="size-full object-cover" />
+      <figcaption className="absolute bottom-2 left-2 rounded-[2px] bg-black/50 px-2 py-0.5 text-[11px] font-semibold tracking-wide text-white backdrop-blur-sm">
+        {photo.album}
+      </figcaption>
+    </figure>
+  );
+}
+
+/** Group photos in full, then a mosaic of camp moments, then a gallery link. */
+function AboutPhotos({ photos, isTelugu }: { photos: PlacedPhoto[]; isTelugu: boolean }) {
+  const groups = photos.filter((p) => p.kind === 'group');
+  const moments = photos.filter((p) => p.kind !== 'group').slice(0, 5);
+  if (photos.length === 0) return null;
+  return (
+    <section aria-labelledby="about-photos" className="mx-auto mt-16 max-w-6xl md:mt-24">
+      <div className="mb-6 text-center md:mb-8">
+        <p className="eyebrow">{isTelugu ? 'జ్ఞాపకాలు' : 'Through the years'}</p>
+        <h2 id="about-photos" className={`heading mt-2 text-3xl md:text-4xl ${isTelugu ? 'font-telugu' : ''}`}>
+          {isTelugu ? 'మా క్యాంప్ కుటుంబం' : 'Our camp family'}
+        </h2>
+      </div>
+
+      {groups.length > 0 && (
+        <div className="space-y-2">
+          {groups.map((photo) => (
+            <Shot key={photo.id} photo={photo} className="block" />
+          ))}
+        </div>
+      )}
+
+      {moments.length > 0 && (
+        // Phones: 2 columns, the first photo full width. Desktop: two wide
+        // photos on top, three below.
+        <div className="mt-2 grid grid-cols-2 gap-2 md:grid-cols-6">
+          {moments.map((photo, i) => (
+            <Shot
+              key={photo.id}
+              photo={photo}
+              className={`aspect-[3/2] ${i === 0 ? 'col-span-2 md:col-span-3' : i === 1 ? 'md:col-span-3' : 'md:col-span-2'}`}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="mt-8 text-center">
+        <Link href="/gallery" className="link-quiet inline-flex min-h-11 items-center gap-2 text-sm font-medium">
+          {isTelugu ? 'మరిన్ని ఫోటోలు చూడండి' : 'See the full gallery'}
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </div>
+    </section>
+  );
+}
 
 // Same layout and wording as the original About page, in the light theme.
-export function AboutContent() {
+export function AboutContent({ photos = [] }: { photos?: PlacedPhoto[] }) {
   const [isTelugu, setIsTelugu] = useState(false);
   const paragraph = isTelugu
     ? 'font-telugu mb-6 text-lg leading-9 text-[var(--text)] md:text-xl md:leading-10'
@@ -73,6 +141,8 @@ export function AboutContent() {
           </>
         )}
       </div>
+
+      <AboutPhotos photos={photos} isTelugu={isTelugu} />
     </div>
   );
 }
