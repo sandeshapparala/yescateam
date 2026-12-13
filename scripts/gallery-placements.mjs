@@ -15,10 +15,10 @@ const id = (name) => `gallery-yesca-${name}`;
 // Homepage: speakers and wide shots of the audience (landscape photos, so
 // the 4:3 crop keeps the whole stage or hall).
 const HOME = [
-  '2026-017', '2026-029', '2026-141', '2026-159', '2026-242', '2026-330',
-  '2025-361', '2025-368', '2025-403', '2018-435', '2020-453', '2021-457',
+  '2026-017', '2026-029', '2026-141', '2026-164', '2026-242', '2026-330',
+  '2025-361', '2025-382', '2025-403', '2018-435', '2020-453', '2021-457',
 ].map(id);
-const ABOUT = ['2026-group-boys', '2026-group-girls', '2026-330', '2026-159', '2018-435', '2025-403', '2019-442'].map(id);
+const ABOUT = ['2026-group-boys', '2026-group-girls', '2026-330', '2020-452', '2018-435', '2025-403', '2019-442'].map(id);
 
 const wanted = new Map();
 for (const doc of HOME) wanted.set(doc, ['home']);
