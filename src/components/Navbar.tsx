@@ -11,6 +11,7 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
   { href: "/#registration", label: "Registration" },
   { href: "/gallery", label: "Gallery" },
+  { href: "/contribute", label: "Contribute" },
   { href: "/contact", label: "Contact" },
 ];
 
@@ -46,8 +47,13 @@ export function Navbar() {
     };
   }, [open]);
 
-  // /prayer is a single focused screen with its own small header.
-  if (pathname.startsWith("/admin") || pathname.startsWith("/studio") || pathname === "/prayer")
+  // /prayer and /contribute are single focused screens with their own small header.
+  if (
+    pathname.startsWith("/admin") ||
+    pathname.startsWith("/studio") ||
+    pathname === "/prayer" ||
+    pathname.startsWith("/contribute")
+  )
     return null;
 
   return (

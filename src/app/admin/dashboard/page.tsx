@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { collection, getCountFromServer, onSnapshot } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { useAuth } from '@/contexts/AuthContext';
-import { Users, ClipboardList, CreditCard, Gift, BarChart3 } from 'lucide-react';
+import { Users, ClipboardList, CreditCard, Gift, BarChart3, HeartHandshake } from 'lucide-react';
 
 const CAMP = 'YC27';
 
@@ -112,10 +112,11 @@ export default function DashboardPage() {
         <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-4">
           Quick Actions
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
             { href: '/admin/registrations', label: `View ${CAMP} registrations`, icon: ClipboardList, tint: 'text-green-600' },
             { href: '/admin/analytics', label: 'Analytics', icon: BarChart3, tint: 'text-yellow-600' },
+            { href: '/admin/contributions', label: 'Contributions', icon: HeartHandshake, tint: 'text-red-700' },
             { href: '/admin/members/new', label: 'Add Member', icon: Users, tint: 'text-blue-600' },
           ].map(({ href, label, icon: Icon, tint }) => (
             <Link

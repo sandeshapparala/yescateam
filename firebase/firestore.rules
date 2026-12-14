@@ -74,6 +74,9 @@ service cloud.firestore {
       match /registration_drafts/{id} { allow read, write: if false; }
       match /registration_claims/{id} { allow read, write: if false; }
       match /provider_transactions/{id} { allow read, write: if false; }
+      // /contribute gifts: server-only (admins read them through the API).
+      match /contributions/{id} { allow read, write: if false; }
+      match /contribution_limits/{id} { allow read, write: if false; }
       
       // Announcements Sub-collection
       match /announcements/{announcementId} {

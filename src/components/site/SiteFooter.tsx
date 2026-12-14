@@ -82,7 +82,8 @@ export function SiteFooter() {
             {[
               ['/register', `Register for ${camp.id}`],
               ['/about', 'About'],
-              ['/photo', 'Photos'],
+              ['/gallery', 'Gallery'],
+              ['/contribute', 'Contribute'],
               ['/contact', 'Contact'],
               ['/privacy-policy', 'Privacy policy'],
               ['/terms-and-conditions', 'Terms & conditions'],
