@@ -26,8 +26,13 @@ function origin() {
   const url = new URL(
     process.env.YC27_PAYMENT_ORIGIN || required('NEXT_PUBLIC_URL'),
   );
+  // Local sandbox testing only: `next dev` may use http://localhost.
+  const localDev =
+    process.env.NODE_ENV === 'development' &&
+    url.protocol === 'http:' &&
+    url.hostname === 'localhost';
   if (
-    url.protocol !== 'https:' ||
+    (url.protocol !== 'https:' && !localDev) ||
     url.username ||
     url.password ||
     url.search ||
@@ -153,8 +158,12 @@ export async function createYC27PhonePeOrder(input: {
   amount: number;
   phone: string;
   version: PhonePeVersion;
+  /** Where PhonePe sends the browser back; defaults to the registration flow. */
+  returnPath?: string;
+  /** PhonePe metadata tag, used to tell registrations from contributions. */
+  purpose?: 'YC27' | 'YC27_CONTRIBUTION';
 }) {
-  const returnUrl = `${origin()}/api/camps/YC27/payments/return?order=${input.orderId}`;
+  const returnUrl = `${origin()}${input.returnPath || '/api/camps/YC27/payments/return'}?order=${input.orderId}`;
   if (input.version === 'v1') {
     const payload = {
       merchantId: required('PHONEPE_MERCHANT_ID'),
@@ -200,7 +209,7 @@ export async function createYC27PhonePeOrder(input: {
       merchantOrderId: input.orderId,
       amount: input.amount,
       expireAfter: 1200,
-      metaInfo: { udf1: 'YC27' },
+      metaInfo: { udf1: input.purpose || 'YC27' },
       paymentFlow: {
         type: 'PG_CHECKOUT',
         merchantUrls: { redirectUrl: returnUrl },
